@@ -41,10 +41,10 @@ Detalles de diseño vigentes:
 - Aplazado y documentado como evolución: categorías y ciudades como tablas propias (V2), país en `Ciudad`, regla de nombres solo numéricos, UUID v7.
 
 ## Estado actual
-- BOOK-001 y BOOK-002 cerrados y fusionados en `develop` (PR #8).
-- BOOK-003 (issue padre; sub-issues #10 a #17). S1 (hexagonal, diagrama en `docs/arc-hexagonal-esquema.md`) cerrada. S2 (modelo, ADR 0009-0012) cerrada. S3 (puertos, ADR 0013) cerrada con comentario. S4 (excepciones, ADR 0014) cerrada. S5 (bloques A dominio, B puertos, C servicio) terminada en código y commit; falta: hacer el push, completar y pegar el comentario de cierre de #14 y cerrarla, y poner la fecha real en `docs/prompts/0006-servicio-aplicacion.md`.
-- Tests existentes: `CategoriaTest`, `CiudadTest`, `NegocioTest` (un test de `strip()` cada uno, comprobados en rojo al romper el código) y `CatalogServiceApplicationTests` (de Spring, necesita BD).
-- Siguiente: S6.
+
+- BOOK-001, BOOK-002 y BOOK-003 cerrados. BOOK-003 (dominio, puertos y servicio del catálogo, ADR 0009 a 0014 y [COMPLETAR: ADR posteriores]) tiene su PR a `develop` [COMPLETAR: abierto / fusionado].
+- Siguiente: BOOK-004 (OpenAPI contract-first y adaptadores REST y JPA del catálogo), definido en `docs/roadmap.md`.
+- Tests existentes: `CategoriaTest`, `CiudadTest`, `NegocioTest` y `NegocioServiceTest` (dominio y casos de uso, sin Spring ni BD), con un repositorio en memoria y `Clock.fixed`. `CatalogServiceApplicationTests` (contexto de Spring) necesita la BD levantada. Total: [30] tests, todos en verde.
 
 ## Lo que queda de BOOK-003
 - S6: demostrar que los casos de uso funcionan sin Spring ni BD. Todo en `src/test`: un `NegocioRepository` en memoria (Map<UUID, Negocio>; pendiente que el alumno responda por qué va en `src/test` y no en `src/main`), `Clock.fixed(Instant.parse("2026-01-01T10:00:00Z"), ZoneOffset.UTC)`, y `NegocioServiceTest`. Casos mínimos: registrar guarda con la fecha del reloj fijo; registrar con nombre vacío lanza `NombreNoValidoException`; consultar devuelve el negocio guardado; consultar un id desconocido lanza `NegocioNoEncontradoException`; buscar devuelve solo los de esa ciudad y categoría y lista vacía si no hay. Añadir también los tests de reglas que quedaron fuera (nulo, vacío, longitud 50/51 y 100/101, 150/151) en los records y en `Negocio`, y que `crear` genera ids distintos y `reconstruir` conserva el id. Reparto: diseño de casos el alumno; repositorio en memoria y esqueleto con IA, revisando. Comprobar además con `grep -r "springframework\|jakarta\|javax.persistence\|hibernate"` que `domain` y `application` están limpios.
