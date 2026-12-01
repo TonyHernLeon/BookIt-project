@@ -1,6 +1,6 @@
 # Hoja de ruta de BookIt
 
-Fuente: enunciado inicial del proyecto (`Doc_BookIT.pdf`). Los tickets de la Fase 1 están definidos; los de las Fases 2 a 6 son una propuesta pendiente de validar. Se actualiza al cerrar cada ticket.
+Fuente: enunciado inicial del proyecto, en [`docs/enunciado.md`](enunciado.md) (transcrito de `Doc_BookIT.pdf`). Los tickets de la Fase 1 están definidos; los de las Fases 2 a 6 son una propuesta pendiente de validar. Se actualiza al cerrar cada ticket.
 
 ## Criterios de aceptación globales
 
