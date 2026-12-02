@@ -1,0 +1,166 @@
+openapi: 3.0.3
+info:
+  title: BookIt Catalog API
+  version: 0.0.1
+  description: Contrato HTTP del catálogo de negocios.
+tags:
+  - name: Negocios
+
+paths:
+  /negocios/{id}:
+    get:
+      tags: [ Negocios ]
+      operationId: consultarNegocio
+      summary: Consulta un negocio por su identificador
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Negocio encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Negocio"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+        "404":
+          $ref: "#/components/responses/NoEncontrado"
+  /negocios:
+    post:
+      tags: [ Negocios ]
+      operationId: registrarNegocio
+      summary: Registra un nuevo negocio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrarNegocioRequest"
+      responses:
+        "201":
+          description: Negocio creado
+          headers:
+            Location:
+              description: URL del nuevo negocio
+              schema:
+                type: string
+                format: uri-reference
+              example: "/negocios/123e4567-e89b-12d3-a456-426614174000"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Negocio"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+    get:
+      tags: [ Negocios ]
+      operationId: buscarNegocios
+      summary: Busca negocios por ciudad y categoría
+      parameters:
+        - name: ciudad
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: categoria
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+      responses:
+        "200":
+          description: Lista de negocios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Negocio"
+        "400":
+          $ref: "#/components/responses/SolicitudInvalida"
+
+components:
+  schemas:
+    Negocio:
+      type: object
+      required: [ id, nombre, categoria, ciudad, fechaCreacion ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+          example: Peluquería Lola
+        categoria:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: Peluquería
+        ciudad:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Sevilla
+        fechaCreacion:
+          type: string
+          format: date-time
+          example: "2026-01-01T10:00:00Z"
+    RegistrarNegocioRequest:
+      description: Request para registrar un nuevo negocio
+      type: object
+      required: [ nombre, categoria, ciudad ]
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+          example: Peluquería Antonio
+        categoria:
+          type: string
+          minLength: 1
+          maxLength: 50
+          example: Peluquería
+        ciudad:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: Sevilla
+    ProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+
+  responses:
+    SolicitudInvalida:
+      description: Datos de entrada inválidos
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetail"
+    NoEncontrado:
+      description: El recurso no existe
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetail"
