@@ -14,6 +14,7 @@ Plataforma de reservas de servicios (clínicas, peluquerías, pistas deportivas)
 | IDE | IntelliJ IDEA `2026.3` | |
 | Cliente de BD | DataGrip `2025.3.5` | |
 | Cliente HTTP | Postman `12.1.4` | |
+| Node.js (solo para validar OpenAPI) | Node `v26.14.0`| `node -v`|
 
 ## Arranque en local
 
