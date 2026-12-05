@@ -19,14 +19,14 @@ Plataforma de reservas de servicios (clínicas, peluquerías, pistas deportivas)
 Servicios previstos: gateway (Spring Cloud Gateway), usuarios/auth (Keycloak), catálogo, reservas (control de doble reserva), notificaciones, frontend Angular.
 Stack objetivo: Java 21, Spring Boot 3.x (3.5.x en uso), PostgreSQL + Flyway, Redis, Kafka o RabbitMQ (eventos ReservaCreada/ReservaCancelada, reintentos y DLQ), Spring Security + OAuth2/OIDC + JWT, OpenAPI contract-first, Testcontainers + tests de contrato + Playwright/Cypress, Docker + GitHub Actions + SonarQube, Kubernetes (kind/minikube) y AWS o Azure, Actuator + Micrometer + Prometheus + Grafana + OpenTelemetry.
 Fases: 1 backend base -> 2 seguridad y mensajería -> 3 concurrencia y rendimiento (100 peticiones simultáneas al mismo hueco = 1 reserva; caché; k6) -> 4 frontend -> 5 DevOps y despliegue -> 6 observabilidad y extras.
-Plan de la Fase 1: BOOK-003 dominio y casos de uso del catálogo (en curso); BOOK-004 contrato OpenAPI + adaptadores REST y JPA del catálogo; BOOK-005 tests con Testcontainers; BOOK-006/007 booking-service con control de doble reserva, adaptadores y cobertura 70 % en dominio.
+Plan de la Fase 1: BOOK-003 dominio y casos de uso del catálogo (cerrado); BOOK-004 contrato OpenAPI + adaptadores REST y JPA del catálogo (en curso); BOOK-005 tests con Testcontainers; BOOK-006/007 booking-service con control de doble reserva, adaptadores y cobertura 70 % en dominio.
 
 ## Estructura del repo y convenciones
 - Monorepo: `catalog-service/` (Maven, artifactId `catalog-service`, paquete base `com.bookit.catalog`), `docker-compose.yml` en la raíz, `docs/adr/`, `docs/prompts/` (biblioteca de prompts), `docs/comandos.md` (chuleta del alumno), `docs/ia-context.md` (este documento), `docs/arc-hexagonal-esquema.md` (diagrama Mermaid), `docs/modelo-dominio-catalogo.md`.
 - Paquetes: `domain` (SIN imports de Spring, JPA, Jakarta ni Hibernate; excepciones en `domain.exception`), `application.port.in`, `application.port.out`, `application.service`, `infrastructure.web`, `infrastructure.persistence`.
 - Sin Lombok: `record` para DTOs y objetos de valor. `application.yml`, no `.properties`. `open-in-view: false`. Migraciones Flyway inmutables (los cambios van en una V nueva).
 - BD: PostgreSQL 16 (`postgres:16`, nunca `latest`), una BD y un usuario por servicio, volumen con nombre `<servicio>-db-data`, servicio Compose `<servicio>-db`. Catálogo: BD/usuario/contraseña `catalog`, host 5433 -> contenedor 5432 (reservas será 5434). Convención: columna `fecha_creacion TIMESTAMPTZ`. Tabla `negocio` (V1): id UUID PK, nombre VARCHAR(150) NOT NULL con CHECK no vacío, categoria VARCHAR(50), ciudad VARCHAR(100), fecha_creacion, índice (ciudad, categoria).
-- Git: ramas `feature/BOOK-00X-descripcion` (actual: `feature/BOOK-003-catalog-domain`), commits `tipo: descripción` (feat, fix, docs, refactor, test, chore), `git add .` siempre desde la raíz, un solo PR a `develop` al terminar cada ticket. Autenticación HTTPS con token. `main` recibe de `develop` al cerrar una fase (ADR 0008).
+- Git: ramas `feature/BOOK-00X-descripcion` (actual: `feature/BOOK-004-openapi-rest-jpa`), commits `tipo: descripción` (feat, fix, docs, refactor, test, chore), `git add .` siempre desde la raíz, un solo PR a `develop` al terminar cada ticket. Autenticación HTTPS con token. `main` recibe de `develop` al cerrar una fase (ADR 0008).
 - Para `mvn clean verify` hace falta Docker Desktop abierto y `docker compose up -d` (el test de contexto de Spring usa la BD). Los tests de dominio y servicio NO necesitan Docker.
 
 ## Decisiones ya tomadas (no cambiar sin proponer un ADR nuevo)
@@ -42,14 +42,18 @@ Detalles de diseño vigentes:
 
 ## Estado actual
 
-- BOOK-001, BOOK-002 y BOOK-003 cerrados. BOOK-003 (dominio, puertos y servicio del catálogo, ADR 0009 a 0014 y [COMPLETAR: ADR posteriores]) tiene su PR a `develop` [COMPLETAR: abierto / fusionado].
-- Siguiente: BOOK-004 (OpenAPI contract-first y adaptadores REST y JPA del catálogo), definido en `docs/roadmap.md`.
-- Tests existentes: `CategoriaTest`, `CiudadTest`, `NegocioTest` y `NegocioServiceTest` (dominio y casos de uso, sin Spring ni BD), con un repositorio en memoria y `Clock.fixed`. `CatalogServiceApplicationTests` (contexto de Spring) necesita la BD levantada. Total: [30] tests, todos en verde.
+- BOOK-001, BOOK-002 y BOOK-003 cerrados y fusionados en `develop` (PR #23 de BOOK-003 a `develop`, fusionado el 2026-11-27). ADR de BOOK-003: 0009 a 0015.
+- En curso: BOOK-004 (OpenAPI contract-first y adaptadores REST y JPA del catálogo), issue padre #26, rama `feature/BOOK-004-openapi-rest-jpa`.
+  - S1 (#27) cerrada: investigación de OpenAPI y contract-first.
+  - S2 (#28) cerrada: `catalog-service/src/main/resources/openapi/catalog-api.yaml` (OpenAPI 3.0.3), validado con `npx @redocly/cli lint --extends minimal` (0 errores, 5 avisos). Commits `5fbd005` y `7e2550d`.
+  - S3 (#29) es la subtarea actual: estrategia de generación de interfaces y DTOs; sin avance registrado.
+  - S4 a S8 (#30 a #34) pendientes.
+- Pendiente para el ADR de BOOK-004 (S8): decisión de `201 Created` con cabecera `Location` en `POST /negocios`.
+- Tests existentes: `CategoriaTest`, `CiudadTest`, `NegocioTest` y `NegocioServiceTest` (dominio y casos de uso, sin Spring ni BD) y `CatalogServiceApplicationTests` (contexto de Spring, necesita la BD levantada). Total: [COMPLETAR: nº de tests y resultado de `mvn clean verify`].
+- Siguiente tras BOOK-004: BOOK-005 (Testcontainers), según `docs/roadmap.md`.
 
-## Lo que queda de BOOK-003
-- S6: demostrar que los casos de uso funcionan sin Spring ni BD. Todo en `src/test`: un `NegocioRepository` en memoria (Map<UUID, Negocio>; pendiente que el alumno responda por qué va en `src/test` y no en `src/main`), `Clock.fixed(Instant.parse("2026-01-01T10:00:00Z"), ZoneOffset.UTC)`, y `NegocioServiceTest`. Casos mínimos: registrar guarda con la fecha del reloj fijo; registrar con nombre vacío lanza `NombreNoValidoException`; consultar devuelve el negocio guardado; consultar un id desconocido lanza `NegocioNoEncontradoException`; buscar devuelve solo los de esa ciudad y categoría y lista vacía si no hay. Añadir también los tests de reglas que quedaron fuera (nulo, vacío, longitud 50/51 y 100/101, 150/151) en los records y en `Negocio`, y que `crear` genera ids distintos y `reconstruir` conserva el id. Reparto: diseño de casos el alumno; repositorio en memoria y esqueleto con IA, revisando. Comprobar además con `grep -r "springframework\|jakarta\|javax.persistence\|hibernate"` que `domain` y `application` están limpios.
-- S7: ADR de cierre con las decisiones de modelado que no tengan ADR (por ejemplo, ubicación de `NegocioService`, repositorio en memoria solo en tests, decisiones de S6). Antes comprobar si ya están cubiertas por 0009-0014 para no duplicar. Formato ADR estricto (abajo). Número siguiente: 0015.
-- S8: cierre. `docker compose up -d` + `mvn clean verify` en BUILD SUCCESS, commits, README (índice de ADRs al día), un único PR de `feature/BOOK-003-catalog-domain` a `develop` con descripción corta y enlaces a ADRs, cerrar sub-issues y comentar. Después: `git switch develop && git pull` y abrir BOOK-004.
+## Lo que queda de BOOK-004
+S3 (generación de interfaces y DTOs), S4 (controlador REST), S5 (excepciones a HTTP), S6 (adaptador JPA), S7 (beans, Swagger UI, WebMvcTest y Postman) y S8 (ADRs, cierre y PR a `develop`).
 
 ## Formatos obligatorios
 - ADR: `# 00NN. Título`, `Fecha: AAAA-MM-DD`, `Estado: Aceptada`, secciones `## Contexto` (hechos), `## Decisión` (presente, concreta), `## Alternativas consideradas` (con el porqué del descarte), `## Consecuencias` (Positivas, Negativas, Obligaciones). Sin emojis, línea en blanco bajo cada encabezado, un ADR por decisión; los detalles que concretan se añaden al mismo ADR y los cambios de fondo van en un ADR nuevo. Fichero `NNNN-titulo-en-minusculas.md` y enlace en el índice del README raíz con nombre idéntico.

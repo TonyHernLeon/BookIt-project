@@ -17,7 +17,7 @@ Gateway (Spring Cloud Gateway), usuarios/autenticación (Keycloak), catálogo, r
 
 | Fase | Objetivo | Tickets | Estado |
 |---|---|---|---|
-| 1. Backend base | Catálogo y reservas con hexagonal, Flyway, OpenAPI, 70 % de cobertura en dominio | BOOK-001, 002, 003 (cerrados). BOOK-004 OpenAPI + adaptadores REST y JPA (en curso). BOOK-005 Testcontainers. BOOK-006/007 booking-service | En curso |
+| 1. Backend base | Catálogo y reservas con hexagonal, Flyway, OpenAPI, 70 % de cobertura en dominio | BOOK-001, 002, 003 (cerrados). BOOK-004 OpenAPI + adaptadores REST y JPA (en curso: S1 y S2 hechas, S3 en curso, S4 a S8 pendientes). BOOK-005 Testcontainers. BOOK-006/007 booking-service | En curso |
 | 2. Seguridad y mensajería | Keycloak, roles CLIENTE/NEGOCIO/ADMIN, eventos ReservaCreada y ReservaCancelada, reintentos y DLQ | Por definir | Pendiente |
 | 3. Concurrencia y rendimiento | 100 peticiones al mismo hueco generan una sola reserva, caché con invalidación, prueba de carga con k6 | Por definir | Pendiente |
 | 4. Frontend | Búsqueda, calendario, reserva, panel del negocio, OAuth2 y e2e | Por definir | Pendiente |
