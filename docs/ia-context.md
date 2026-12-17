@@ -46,8 +46,9 @@ Detalles de diseño vigentes:
 - En curso: BOOK-004 (OpenAPI contract-first y adaptadores REST y JPA del catálogo), issue padre #26, rama `feature/BOOK-004-openapi-rest-jpa`.
   - S1 (#27) cerrada: investigación de OpenAPI y contract-first.
   - S2 (#28) cerrada: `catalog-service/src/main/resources/openapi/catalog-api.yaml` (OpenAPI 3.0.3), validado con `npx @redocly/cli lint --extends minimal` (0 errores, 5 avisos). Commits `5fbd005` y `7e2550d`.
-  - S3 (#29) es la subtarea actual: estrategia de generación de interfaces y DTOs; sin avance registrado.
-  - S4 a S8 (#30 a #34) pendientes.
+  - S3 (#29) cerrada: generación de interfaces y DTOs HTTP desde el contrato OpenAPI con `mvn clean generate-sources` (plugin `openapi-generator-maven-plugin`), validado con `mvn clean verify` (0 errores, 0 fallos, 0 saltos). Commits `f9e7c3d` y `b8f1a2e`.
+  - S4 (#30) abierta: controlador REST con `NegociosApiController` y `@RestControllerAdvice` para traducir excepciones de dominio a HTTP. Requiere que S3 esté terminada.
+  - S5 a S8 (#31 a #34) pendientes.
 - Pendiente para el ADR de BOOK-004 (S8): decisión de `201 Created` con cabecera `Location` en `POST /negocios`.
 - Tests existentes: `CategoriaTest`, `CiudadTest`, `NegocioTest` y `NegocioServiceTest` (dominio y casos de uso, sin Spring ni BD) y `CatalogServiceApplicationTests` (contexto de Spring, necesita la BD levantada). Total: [COMPLETAR: nº de tests y resultado de `mvn clean verify`].
 - Siguiente tras BOOK-004: BOOK-005 (Testcontainers), según `docs/roadmap.md`.
