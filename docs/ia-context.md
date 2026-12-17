@@ -49,7 +49,7 @@ Detalles de diseño vigentes:
   - S3 (#29) cerrada: tras `mvn clean generate-sources` ejecutado dos veces, comparación reproducible mediante `diff`, `mvn clean compile` con `BUILD SUCCESS` y commit `e6e66ca`.
   - S4 (#30) abierta: implementar `NegociosApiController`, conectar los tres endpoints con sus casos de uso y mapear entre los DTOs HTTP, comandos, objetos de valor y entidades de dominio. Requiere que S3 esté terminada.
   - S5 a S8 (#31 a #34) pendientes.
-- Pendiente para el ADR de BOOK-004 (S8): decisión de `201 Created` con cabecera `Location` en `POST /negocios`.
+  - Pendiente para S8: documentar en un ADR la decisión ya aplicada en el contrato de responder `201 Created` con cabecera `Location` en `POST /negocios`.
 - Tests existentes: `CategoriaTest`, `CiudadTest`, `NegocioTest` y `NegocioServiceTest` (dominio y casos de uso, sin Spring ni BD) y `CatalogServiceApplicationTests` (contexto de Spring, necesita la BD levantada). Total: [COMPLETAR: nº de tests y resultado de `mvn clean verify`].
 - Siguiente tras BOOK-004: BOOK-005 (Testcontainers), según `docs/roadmap.md`.
 
