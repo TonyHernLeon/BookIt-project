@@ -51,6 +51,7 @@ docker compose up -d
 - [0013. Puertos del catálogo: una interfaz por caso de uso](docs/adr/0013-puertos-del-catalogo.md)
 - [0014. Excepciones de dominio: jerarquía unchecked con una excepción por campo](docs/adr/0014-excepciones-de-dominio.md)
 - [0015. Repositorio en memoria solo en src/test](docs/adr/0015-repositorio-en-memoria-solo-en-tests.md)
+- [0016. Generación de interfaces y DTOs HTTP desde el contrato OpenAPI](docs/adr/0016-generacion-de-interfaces-y-dtos-desde-openapi.md)
 
 
 # Biblioteca de prompts
