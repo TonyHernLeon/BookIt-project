@@ -46,15 +46,15 @@ Detalles de diseño vigentes:
 - En curso: BOOK-004 (OpenAPI contract-first y adaptadores REST y JPA del catálogo), issue padre #26, rama `feature/BOOK-004-openapi-rest-jpa`.
   - S1 (#27) cerrada: investigación de OpenAPI y contract-first.
   - S2 (#28) cerrada: `catalog-service/src/main/resources/openapi/catalog-api.yaml` (OpenAPI 3.0.3), validado con `npx @redocly/cli lint --extends minimal` (0 errores, 5 avisos). Commits `5fbd005` y `7e2550d`.
-  - S3 (#29) cerrada: generación de interfaces y DTOs HTTP desde el contrato OpenAPI con `mvn clean generate-sources` (plugin `openapi-generator-maven-plugin`), validado con `mvn clean verify` (0 errores, 0 fallos, 0 saltos). Commits `f9e7c3d` y `b8f1a2e`.
-  - S4 (#30) abierta: controlador REST con `NegociosApiController` y `@RestControllerAdvice` para traducir excepciones de dominio a HTTP. Requiere que S3 esté terminada.
+  - S3 (#29) cerrada: tras `mvn clean generate-sources` ejecutado dos veces, comparación reproducible mediante `diff`, `mvn clean compile` con `BUILD SUCCESS` y commit `e6e66ca`.
+  - S4 (#30) abierta: implementar `NegociosApiController`, conectar los tres endpoints con sus casos de uso y mapear entre los DTOs HTTP, comandos, objetos de valor y entidades de dominio. Requiere que S3 esté terminada.
   - S5 a S8 (#31 a #34) pendientes.
 - Pendiente para el ADR de BOOK-004 (S8): decisión de `201 Created` con cabecera `Location` en `POST /negocios`.
 - Tests existentes: `CategoriaTest`, `CiudadTest`, `NegocioTest` y `NegocioServiceTest` (dominio y casos de uso, sin Spring ni BD) y `CatalogServiceApplicationTests` (contexto de Spring, necesita la BD levantada). Total: [COMPLETAR: nº de tests y resultado de `mvn clean verify`].
 - Siguiente tras BOOK-004: BOOK-005 (Testcontainers), según `docs/roadmap.md`.
 
 ## Lo que queda de BOOK-004
-S3 (generación de interfaces y DTOs), S4 (controlador REST), S5 (excepciones a HTTP), S6 (adaptador JPA), S7 (beans, Swagger UI, WebMvcTest y Postman) y S8 (ADRs, cierre y PR a `develop`).
+S4 (controlador REST, en curso), S5 (excepciones a HTTP), S6 (adaptador JPA), S7 (beans, Swagger UI, WebMvcTest y Postman) y S8 (ADRs, cierre y PR a `develop`).
 
 ## Formatos obligatorios
 - ADR: `# 00NN. Título`, `Fecha: AAAA-MM-DD`, `Estado: Aceptada`, secciones `## Contexto` (hechos), `## Decisión` (presente, concreta), `## Alternativas consideradas` (con el porqué del descarte), `## Consecuencias` (Positivas, Negativas, Obligaciones). Sin emojis, línea en blanco bajo cada encabezado, un ADR por decisión; los detalles que concretan se añaden al mismo ADR y los cambios de fondo van en un ADR nuevo. Fichero `NNNN-titulo-en-minusculas.md` y enlace en el índice del README raíz con nombre idéntico.
